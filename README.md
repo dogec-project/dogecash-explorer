@@ -1,123 +1,64 @@
-![DogeCash Logo](https://dogec.io/assets/images/logo.svg)
+![DogeCash Explorer repository](assets/dogecash-wallet-staking-proof-of-stake-desktop-app-banner.png)
 
-DogeCash Explorer
-&middot;
-[![GitHub license](https://img.shields.io/github/license/dogecash/dogecash-explorer.svg)](https://github.com/dogecash/dogecash-explorer/blob/master/COPYING) [![Build Status](https://travis-ci.com/dogecash/dogecash-explorer.svg?branch=master)](https://travis-ci.com/dogecash-crypto/dogecash-explorer) [![Discord](https://img.shields.io/discord/479050479330918410.svg)](http://discord.dogec.io/) [![GitHub version](https://badge.fury.io/gh/dogecash%2Fdogecash-explorer.svg)](https://badge.fury.io/gh/dogecash%2Fdogecash-explorer)
-=====
+# DogeCash Explorer
 
-Simple cryptocurrency block explorer system.
+An open-source JavaScript block explorer for the DOGEC network, built with Node.js, MongoDB and Yarn.
 
-## Required
-This repo assumes `git`, `mongodb`, `node`, `yarn`, and are installed with configuration done.  Please adjust commands to your local environment. 
+<p align="center"><a href="https://github.com/dogec-project/dogecash-wallet/blob/HEAD/LICENSE"><img src="assets/badge-license.svg" alt="License"></a> <a href="https://github.com/dogec-project/dogecash-wallet/releases/latest"><img src="assets/badge-release.svg" alt="Release"></a></p>
 
-Download links:
+## Downloads - v5.5.2
 
-https://docs.mongodb.com/manual/administration/install-on-linux/
+<p align="center"><a href="https://github.com/dogec-project/dogecash-wallet/releases/latest/download/dogecash-core-wallet-v5.5.2-win.exe"><img src="assets/download-windows.svg" alt="Download Windows"></a> <a href="https://github.com/dogec-project/dogecash-wallet/releases/latest/download/dogecash-core-wallet-v5.5.2-macos.dmg"><img src="assets/download-macos.svg" alt="Download macOS"></a> <a href="https://github.com/dogec-project/dogecash-wallet/releases/latest/download/dogecash-core-wallet-v5.5.2-linux.zip"><img src="assets/download-linux.svg" alt="Download Linux"></a></p>
 
-https://nodejs.org/en/download/package-manager/
-
-https://yarnpkg.com/lang/en/docs/install/
-
-It is also required to have the DogeCash daemon running in the background. It is recommended to set this up before beginning to set up the explorer so that it syncs by the time you need it.
-
-Our geniuses here at DogeCash™ have put together a script to do this for you. Just run
-
-`bash script/dogecashd_setup.sh`
-
-This will install the latest DogeCash wallet and create a rpc username/password before starting the daemon.
-
-## Install
-`git clone https://github.com/dogecash/dogecash-explorer.git` - copy repo to local folder.
-
-`cd dogecash-explorer` - change into project directory.
-
-`yarn install` - install packages used by the system.
-
-## Install (Windows 10 using Linux Subsystems)
-1. Add/Remove Features in Windows -> Add: Windows Subsystem for Linux, restart
-2. Install Ubuntu 18.04 from Windows App Store
-3. Run step by step commands on: https://docs.mongodb.com/manual/tutorial/install-mongodb-on-ubuntu/
-4. After installation just run `sudo mongod` on Linux terminal, `sudo mongo` on a 2nd Linux terminal
-5. Open 3rd Linux terminal, type `sudo apt install cmdtest`
-6. In Linux terminal type `cd /mnt` followed by `ls` command to list your drivers, select drive+directory where you want to install explorer
-7. Type in `git clone https://github.com/dogecash/dogecash-explorer.git`
-8. `cd dogecash-explorer` followed by `bash script/install.sh`
-
-## Configure
-#### BlockEx API Configuration
-`cp config.template.js config.js` - setup configuration using template.
-
-#### Database Configuration
-`mongo` - connect using mongo client.
-
-`use blockex` - switch to database.
-
-`db.createUser( { user: "blockexuser", pwd: "Explorer!1", roles: [ "readWrite" ] } )` - create a user with the values stored in the `config.js` file from above, meaning they should match.
-
-`exit` - exit the mongo client.
-
-__IMPORTANT:__ _You should not build the frontend using the same `config.js` file as created above or  you WILL LEAK sensitive database information._
-
-#### BlockEx UI Configuration
-On the local development machine, not the server/VPS, run `cp config.template.js config.js` to create new configuration file that will have the UI information in it.  
-
-__IMPORTANT:__ _You should have two `config.js` files, one for the server with the sensitive database connection information, and one that is used by the developer/designer on their local machine to configure and build the UI._
-
-#### Crontab
-The following automated tasks are currently needed for BlockEx to update but before running the tasks please update the cron script `/path/to/blockex/script/cron_block.sh` for the block with the local `/path/to/node`.
-
-`yarn run cron:coin` - will fetch coin related information like price and supply from coinmarketcap.com.
-
-`yarn run cron:masternode` - updates the masternodes list in the database with the most recent information clearing old information before.
-
-`yarn run cron:peer` - gather the list of peers and fetch geographical IP information.
-
-`yarn run cron:block` - will sync blocks and transactions by storing them in the database.
-
-`yarn run cron:rich` - generate the rich list.
-
-__Note:__ is is recommended to run all the crons before editing the crontab to have the information right away.  Follow the order above, start with `cron:coin` and end with `cron:rich`.
-
-To setup the crontab please see run `crontab -e` to edit the crontab and paste the following lines (edit with your local information):
-```
-*/1 * * * * cd /path/to/blockex && ./script/cron_block.sh >> ./tmp/block.log 2>&1
-*/1 * * * * cd /path/to/blockex && /path/to/node ./cron/masternode.js >> ./tmp/masternode.log 2>&1
-*/1 * * * * cd /path/to/blockex && /path/to/node ./cron/peer.js >> ./tmp/peer.log 2>&1
-*/1 * * * * cd /path/to/blockex && /path/to/node ./cron/rich.js >> ./tmp/rich.log 2>&1
-*/5 * * * * cd /path/to/blockex && /path/to/node ./cron/coin.js >> ./tmp/coin.log 2>&1
-```
-
-## Build
-At this time only the client web interface needs to be built using webpack and this can be done by running `yarn run build:web`.  This will bundle the application and put it in the `/public` folder for delivery.
-
-## Run
-`yarn run start:api` - will start the api.
-
-`yarn run start:web` - will start the web, open browser [http://localhost:8081](http://localhost:8081).
-
-## Helpful scripts
-`node ./cron/clear-db.js` - removes all entries from mongodb tables: Block, Coin, Masternode, Peer, Rich, Tx, Utxo
-
-## Test
-`yarn run test:client` - will run the client side tests.
-
-`yarn run test:server` - will test the rpc connection, database connection, and api endpoints.
-
-## Development - Important File Locations
-
-#### Client - Frontend (react, react-redux)
-
-`client/App.jsx` - Contains all react routes to components (using react-router-dom)
-
-`client/core/Reducers.jsx` - Contains all reducers used in redux `connect()` mapping (using react-redux)
-
-`client/core/Actions.jsx` - Contains all actions used in redux `connect()` mapping (using react-redux)
+| Platform | Requirements | File |
+| --- | --- | --- |
+| <img src="assets/platform-windows.svg" alt="platform Windows"> | Windows 10 (1909) or later, 64-bit | [`dogecash-core-wallet-v5.5.2-win.exe`](https://github.com/dogec-project/dogecash-wallet/releases/latest/download/dogecash-core-wallet-v5.5.2-win.exe) |
+| <img src="assets/platform-macos.svg" alt="platform macOS"> | macOS 12 or later | [`dogecash-core-wallet-v5.5.2-macos.dmg`](https://github.com/dogec-project/dogecash-wallet/releases/latest/download/dogecash-core-wallet-v5.5.2-macos.dmg) |
+| <img src="assets/platform-linux.svg" alt="platform Linux"> | x64, Ubuntu 20.04 or later, or equivalent | [`dogecash-core-wallet-v5.5.2-linux.zip`](https://github.com/dogec-project/dogecash-wallet/releases/latest/download/dogecash-core-wallet-v5.5.2-linux.zip) |
 
 
-#### Server - Rest API (node, express, mongo, mongoose)
+> The downloads above are the companion DogeCash Wallet desktop app; this repository contains the JavaScript block explorer for the DOGEC chain.
 
-`server/route/api.js` - Contains all public rest api endpoint routes
+## What this repository does
 
-## To-Do
-- Write more tests
-- Cluster support for api
+The dogecash-explorer repository holds a self-hosted block explorer for the DOGEC network. It stores blocks, transactions, addresses, peers, masternodes and rich-list data in MongoDB, gathers that data from a DogeCash node, and serves it through a web front end and a REST API. The application has two halves: a React client in the client folder that renders the explorer pages, and an Express server in the server folder that answers API requests from the database. Cron scripts in the cron folder keep the database current by syncing blocks and transactions, refreshing the masternode list, collecting peer information, calculating the rich list and updating coin data. The explorer is useful while a local wallet is still syncing, because it reads the main chain directly instead of waiting for the desktop wallet.
+
+The front end keeps the explorer pages fast by reading only from the database. The server exposes public routes for blocks, transactions, addresses, peers, masternodes and rich-list entries, and each route reads from MongoDB rather than from the node. That split lets one database serve many page views while the cron tasks decide when new chain data lands.
+
+## Who uses it
+
+Block explorer operators run this repository to publish a public or private DOGEC explorer. Wallet users read the explorer to confirm a transaction ID, check a receiving address or compare block height while their wallet syncs. Developers use the REST endpoints and the database layout to build dashboards, rich-list reports and monitoring tools around the DOGEC network. The explorer pairs with the DogeCash daemon from the companion wallet repository, which provides the chain data through RPC, and with the api-server repository, which serves similar chain data in a smaller Python service.
+
+## Setup
+
+The explorer needs Git, MongoDB, Node.js and Yarn, plus a running DogeCash daemon that stays in sync with the network.
+
+1. Install MongoDB, Node.js and Yarn and confirm each tool runs on the machine.
+2. Start the DogeCash daemon and let it sync with the DOGEC network. The helper script script/dogecashd_setup.sh prepares a daemon with RPC credentials.
+3. Install the packages with Yarn in the explorer folder.
+4. Copy config.template.js to config.js for the server and enter the database and node settings.
+5. Run the cron tasks to fill the database, in the order coin, masternode, peer, block and rich.
+6. Build the web front end and start the API and web processes.
+
+Keep two separate configuration files: one on the server with the database credentials, and one for any machine that builds the web front end, so database details never reach the browser bundle. The cron scripts read the path to the local DogeCash node, so update that path before scheduling them. The repository test commands cover the client tests and the server RPC, database and endpoint tests.
+
+## Cron tasks and data flow
+
+The database stays current through five cron tasks that run on a schedule. The coin task refreshes coin data such as price and supply, the masternode task rewrites the masternode list with the newest information, the peer task gathers the peer list and looks up geographic information, the block task syncs blocks and transactions into the database, and the rich task generates the rich list from the stored balances. Running the tasks once by hand in that order fills the database before the schedule starts, so the first page load shows complete data. The task scripts read the path to the local DogeCash node, so an operator updates that path before adding the entries to the crontab. Each task writes its own log file, which makes a stalled sync easy to trace.
+
+## Contents
+
+- **client/** holds the React front end and its routes and state reducers.
+- **server/** holds the Express REST API and route definitions.
+- **cron/** holds the scheduled tasks for blocks, peers, masternodes, rich list and coin data.
+- **lib/**, **model/** and **script/** hold shared helpers, database models and setup scripts.
+- **public/** holds the built front end that the web process serves.
+- **test/server/** holds the server tests for RPC, database and endpoints.
+- **config.template.js** is the configuration template for the server and the front end.
+- **package.json** and **yarn.lock** record the dependencies and their locked versions.
+- **tmp/** holds the log files written by the cron tasks.
+- **.babelrc** and **webpack.config.js** configure the front-end build.
+
+## Documentation and license
+
+The node that feeds the explorer comes from the [latest DogeCash Wallet release](https://github.com/dogec-project/dogecash-wallet/releases/latest) on the [DogeCash Wallet main repository](https://github.com/dogec-project/dogecash-wallet). The Python data service on the same account lives in the [DogeCash API Server repository](https://github.com/dogec-project/api-server). The explorer is free, open source and released under the MIT license.
